@@ -1,5 +1,8 @@
+<script setup>
+import { PAGE_TIMELINE } from '../constants'
+</script>
 <template>
-  <a href="#" class="flex">
+  <a :href="`#${PAGE_TIMELINE}`" class="flex">
     <img src="../assets/logo.png" alt="logo" width="25" height="25" />
     <h1 class="text-xl font-bold">TrackTime</h1>
   </a>

@@ -1,9 +1,10 @@
 <script setup>
 import { CheckCircleIcon } from '@heroicons/vue/24/solid/index.js'
+import { PAGE_PROGRESS } from '../constants'
 </script>
 
 <template>
-  <a href="#">
+  <a :href="`#${PAGE_PROGRESS}`">
     <div v-if="true" class="flex items-center gap-1">
       Day complete!
       <CheckCircleIcon class="h-6 w-6 text-green-500" />
