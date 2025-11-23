@@ -1,7 +1,11 @@
-import { HOURS_IN_DAY, NAV_ITEMS, MIDNIGHT_HOUR } from './constants'
+import { BUTTON_TYPES, HOURS_IN_DAY, NAV_ITEMS, MIDNIGHT_HOUR } from './constants'
 
 export function isPageValid(page) {
   return Object.keys(NAV_ITEMS).includes(page)
+}
+
+export function isButtonTypeValid(page) {
+  return BUTTON_TYPES.includes(page)
 }
 
 export function validateTimelineItems(timelineItems) {
@@ -12,12 +16,16 @@ export function isUndefinedOrNull(value) {
   return isUndefined(value) || isNull(value)
 }
 
+export function isSelectValueValid(value) {
+  return isNotEmptyString(value) || isNumberOrNull(value)
+}
+
 export function isNumberOrNull(value) {
   return isNumber(value) || isNull(value)
 }
 
 function isSelectOptionValid({ value, label }) {
-  return isNumber(value) && isString(label)
+  return (isNumber(value) || isNotEmptyString(value)) && isNotEmptyString(label)
 }
 
 export function isTimelineItemValid({ hour }) {
@@ -28,8 +36,27 @@ export function validateActivities(activities) {
   return activities.every(isActivityValid)
 }
 
-export function isActivityValid(activity) {
-  return isNotEmptyString(activity)
+export function isActivityValid({ id, name, secondsToComplete }) {
+  if (isNull(id)) {
+    return true
+  }
+
+  return [
+    isNotEmptyString(id),
+    isNotEmptyString(name),
+    isNumber(secondsToComplete)
+    ].every(Boolean)
+}
+
+export function isUndefined(value) {
+  return value === undefined
+}
+export function isNull(value) {
+  return value === null
+}
+
+export function isNumber(value) {
+  return typeof value === 'number'
 }
 
 function isNotEmptyString(value) {
@@ -48,19 +75,6 @@ function isBetween(value, start, end) {
   return value >= start && value <= end
 }
 
-
-function isNumber(value) {
-  return typeof value === 'number'
-}
-
 function isString(value) {
   return typeof value === 'string'
-}
-
-function isUndefined(value) {
-  return value === undefined
-}
-
-function isNull(value) {
-  return value === null
 }
