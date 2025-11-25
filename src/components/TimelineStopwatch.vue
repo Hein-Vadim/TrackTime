@@ -1,44 +1,39 @@
 <script setup>
-import { ref } from 'vue'
-import {
-  ArrowPathIcon,
-  PauseIcon,
-  PlayIcon
-} from '@heroicons/vue/24/outline'
+import { ref, watch } from 'vue'
+import { ArrowPathIcon, PauseIcon, PlayIcon } from '@heroicons/vue/24/outline'
 import {
   BUTTON_TYPE_DANGER,
   BUTTON_TYPE_SUCCESS,
   BUTTON_TYPE_WARNING,
-  MILLISECONDS_IN_SECOND
+  MILLISECONDS_IN_SECOND,
 } from '@/constants.js'
-import {
-  isHourValid,
-  isNumber
-} from '@/validators.js'
-import { formatSeconds } from '../functions.js'
+import { currentHour, formatSeconds } from '../functions.js'
+import { isTimelineItemValid } from '@/validators.js'
+import { updateTimelineItemActivitySeconds } from '../timeline-items'
 import BaseButton from './BaseButton.vue'
 
-
 const props = defineProps({
-  seconds: {
-    default: 0,
-    type: Number,
-    validator: isNumber
-  },
-  hour: {
+  timelineItem: {
     required: true,
-    type: Number,
-    validator: isHourValid
-  }
+    type: Object,
+    validator: isTimelineItemValid,
+  },
 })
 
-const seconds = ref(props.seconds)
+const seconds = ref(props.timelineItem.activitySeconds)
 const isRunning = ref(false)
 
-const isStartButtonDisabled = props.hour !== new Date().getHours()
+const isStartButtonDisabled = props.timelineItem.hour !== currentHour()
+
+watch(
+  () => props.timelineItem.activityId,
+  () => updateTimelineItemActivitySeconds(props.timelineItem, seconds.value),
+)
 
 function start() {
   isRunning.value = setInterval(() => {
+    updateTimelineItemActivitySeconds(props.timelineItem, props.timelineItem.activitySeconds + 1)
+
     seconds.value++
   }, MILLISECONDS_IN_SECOND)
 }
@@ -52,6 +47,11 @@ function stop() {
 function reset() {
   stop()
 
+  updateTimelineItemActivitySeconds(
+    props.timelineItem,
+    props.timelineItem.activitySeconds - seconds.value,
+  )
+
   seconds.value = 0
 }
 </script>
@@ -61,7 +61,7 @@ function reset() {
     <BaseButton :type="BUTTON_TYPE_DANGER" :disabled="!seconds" @click="reset">
       <ArrowPathIcon class="h-8" />
     </BaseButton>
-    <div class="flex flex-grow item-center rounded bg-gray-100 px-2 font-mono text-3xl">
+    <div class="flex flex-grow items-center rounded bg-gray-100 px-2 font-mono text-3xl">
       {{ formatSeconds(seconds) }}
     </div>
     <BaseButton v-if="isRunning" :type="BUTTON_TYPE_WARNING" @click="stop">

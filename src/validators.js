@@ -1,7 +1,11 @@
 import { BUTTON_TYPES, HOURS_IN_DAY, NAV_ITEMS, MIDNIGHT_HOUR } from './constants'
 
 export function isPageValid(page) {
-  return Object.keys(NAV_ITEMS).includes(page)
+  return NAV_ITEMS.some((navItem) => navItem.page === page)
+}
+
+export function isNavItemValid(navItem) {
+  return NAV_ITEMS.includes(navItem)
 }
 
 export function isButtonTypeValid(page) {
@@ -41,11 +45,7 @@ export function isActivityValid({ id, name, secondsToComplete }) {
     return true
   }
 
-  return [
-    isNotEmptyString(id),
-    isNotEmptyString(name),
-    isNumber(secondsToComplete)
-    ].every(Boolean)
+  return [isNotEmptyString(id), isNotEmptyString(name), isNumber(secondsToComplete)].every(Boolean)
 }
 
 export function isUndefined(value) {

@@ -1,67 +1,29 @@
 <script setup>
 import { ref, watchPostEffect, nextTick } from 'vue'
-import {
-  MIDNIGHT_HOUR,
-  PAGE_TIMELINE
-} from '@/constants.js'
-import {
-  validateTimelineItems,
-  validateSelectOptions,
-  isActivityValid,
-  isTimelineItemValid,
-  validateActivities,
-  isPageValid
-} from '../validators'
+import { MIDNIGHT_HOUR, PAGE_TIMELINE } from '@/constants.js'
+import { currentHour } from '@/functions.js'
+import { timelineItems } from '@/timeline-items'
+import { currentPage } from '../router'
 import TimelineItem from '../components/TimelineItem.vue'
 
-
-const props = defineProps({
-  timelineItems: {
-    required: true,
-    type: Array,
-    validator: validateTimelineItems
-  },
-  activities: {
-    required: true,
-    type: Array,
-    validator: validateActivities
-  },
-  activitySelectOptions: {
-    required: true,
-    type: Array,
-    validator: validateSelectOptions
-  },
-  currentPage: {
-    required: true,
-    type: String,
-    validator: isPageValid
-  }
-})
-
-const emit = defineEmits({
-  setTimelineItemActivity(timelineItem, activity) {
-    return [isTimelineItemValid(timelineItem), isActivityValid(activity)].every(
-      Boolean
-    )
-  }
-})
+defineExpose({ scrollToHour })
 
 const timelineItemRefs = ref([])
 
-watchPostEffect(async() => {
-  if (props.currentPage === PAGE_TIMELINE) {
+watchPostEffect(async () => {
+  if (currentPage.value === PAGE_TIMELINE) {
     await nextTick()
 
-    scrollToHour(new Date().getHours())
+    scrollToHour(null, false)
   }
 })
 
-function scrollToHour(hour) {
-  if (hour === MIDNIGHT_HOUR) {
-    document.body.scrollIntoView()
-  } else {
-    timelineItemRefs.value[hour - 1].$el.scrollIntoView()
-  }
+function scrollToHour(hour = null, isSmooth = true) {
+  hour ??= currentHour()
+
+  const el = hour === MIDNIGHT_HOUR ? document.body : timelineItemRefs.value[hour - 1].$el
+
+  el.scrollIntoView({ behavior: isSmooth ? 'smooth' : 'instant' })
 }
 </script>
 
@@ -71,12 +33,9 @@ function scrollToHour(hour) {
       <TimelineItem
         v-for="timelineItem in timelineItems"
         :key="timelineItem.hour"
-        :timeline-item="timelineItem "
-        :activities="activities"
-        :activitySelectOptions="activitySelectOptions"
+        :timeline-item="timelineItem"
         ref="timelineItemRefs"
-        @scroll-to-hour="scrollToHour"
-        @select-activity="emit('setTimelineItemActivity', timelineItem,  $event)"
+        @scroll-to-hour="scrollToHour(timelineItem.hour)"
       />
     </ul>
   </div>
