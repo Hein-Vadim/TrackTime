@@ -1,39 +1,48 @@
 import { ref } from 'vue'
-import { activities } from '@/activities.js'
-import { HOURS_IN_DAY } from '@/constants.js'
+import { HOURS_IN_DAY, MIDNIGHT_HOUR } from '@/constants.js'
+import { currentHour } from '@/functions.js'
+
+export const timelineItemRefs = ref([])
 
 export const timelineItems = ref(generateTimelineItems())
 
-export function updateTimelineItemActivitySeconds(timelineItem, activitySeconds) {
-  timelineItem.activitySeconds = activitySeconds
+export function updateTimelineItem(timelineItem, filds) {
+  return Object.assign(timelineItem, filds)
 }
 
-export function setTimelineItemActivity(timelineItem, activityId) {
-  timelineItem.activityId = activityId
+export function resetTimelineItemActivities(timelineItems, activity) {
+  filterTimelineItemsByActivity(timelineItems, activity).forEach((timelineItem) =>
+    updateTimelineItem(timelineItem, {
+      activityId: null,
+      activitySeconds: timelineItem.hour === currentHour() ? timelineItem.activitySeconds : 0
+    }),
+  )
 }
 
-export function resetTimelineItemActivities(activity) {
-  timelineItems.value.forEach((timelineItem) => {
-    if (timelineItem.activityId === activity.id) {
-      timelineItem.activityId = null
-      timelineItem.activitySeconds = 0
-    }
-  })
+export function calculateTrackedActivitySeconds(timelineItems, activity) {
+  return filterTimelineItemsByActivity(timelineItems, activity)
+    .map(({ activitySeconds }) => activitySeconds)
+    .reduce((total, seconds) => Math.round(total + seconds), 0)
 }
 
-export function getTotalActivitySeconds(activity) {
-  return timelineItems.value
-    .filter((timelineItems) => timelineItems.activityId === activity.id)
-    .reduce(
-      (totalSeconds, timelineItem) => Math.round(timelineItem.activitySeconds + totalSeconds),
-      0,
-    )
+export function scrollToCurrentHour(isSmooth = false) {
+  scrollToHour(currentHour(), isSmooth)
+}
+
+export function scrollToHour(hour = null, isSmooth = true) {
+  const el = hour === MIDNIGHT_HOUR ? document.body : timelineItemRefs.value[hour - 1].$el
+
+  el.scrollIntoView({ behavior: isSmooth ? 'smooth' : 'instant' })
+}
+
+function filterTimelineItemsByActivity(timelineItems, { id }) {
+  return timelineItems.filter(({ activityId }) => activityId === id)
 }
 
 function generateTimelineItems() {
   return [...Array(HOURS_IN_DAY).keys()].map((hour) => ({
     hour,
-    activityId: [0, 1, 2, 3, 4].includes(hour) ? activities.value[hour % 3].id : null,
-    activitySeconds: [0, 1, 2, 3, 4].includes(hour) ? hour * 600 : 0,
+    activityId: null, // [0, 1, 2, 3, 4].includes(hour) ? activities.value[hour % 3].id : null,
+    activitySeconds: 0 // [0, 1, 2, 3, 4].includes(hour) ? hour * 600 : 0,
   }))
 }

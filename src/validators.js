@@ -1,7 +1,12 @@
 import { BUTTON_TYPES, HOURS_IN_DAY, NAV_ITEMS, MIDNIGHT_HOUR } from './constants'
+import { ICONS } from '@/icons.js'
 
 export function isPageValid(page) {
   return NAV_ITEMS.some((navItem) => navItem.page === page)
+}
+
+export function isIconValid(icon) {
+  return Object.keys(ICONS).includes(icon)
 }
 
 export function isNavItemValid(navItem) {
@@ -59,10 +64,6 @@ export function isNumber(value) {
   return typeof value === 'number'
 }
 
-function isNotEmptyString(value) {
-  return isString(value) && value.length > 0
-}
-
 export function isHourValid(hour) {
   return isNumber(hour) && isBetween(hour, MIDNIGHT_HOUR, HOURS_IN_DAY - 1)
 }
@@ -77,4 +78,8 @@ function isBetween(value, start, end) {
 
 function isString(value) {
   return typeof value === 'string'
+}
+
+function isNotEmptyString(value) {
+  return isString(value) && value.length > 0
 }

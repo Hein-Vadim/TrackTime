@@ -1,9 +1,10 @@
 <script setup>
 import { ref, nextTick } from 'vue'
-import { PlusIcon } from '@heroicons/vue/24/outline'
 import { id } from '@/functions.js'
-import BaseButton from './BaseButton.vue'
 import { createActivity } from '@/activities'
+import { ICON_PLUS } from '@/icons.js'
+import BaseButton from './BaseButton.vue'
+import BaseIcon from './BaseIcon.vue'
 
 const name = ref('')
 
@@ -31,7 +32,7 @@ async function submit() {
       placeholder="Activity name"
     />
     <BaseButton :disabled="name.trim() === ''">
-      <PlusIcon class="h-8" />
+      <BaseIcon :name="ICON_PLUS" />
     </BaseButton>
   </form>
 </template>

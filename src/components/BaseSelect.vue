@@ -1,27 +1,27 @@
 <script setup>
 import { computed } from 'vue'
-import { XMarkIcon } from '@heroicons/vue/24/outline'
 import { BUTTON_TYPE_NEUTRAL } from '@/constants.js'
 import { normalizeSelectValue } from '@/functions.js'
 import { isSelectValueValid, isUndefinedOrNull, validateSelectOptions } from '../validators.js'
+import { ICON_X_MARK } from '@/icons.js'
 import BaseButton from './BaseButton.vue'
-
+import BaseIcon from './BaseIcon.vue'
 
 const props = defineProps({
   selected: [Number, String],
   options: {
     required: true,
     type: Array,
-    validator: validateSelectOptions
+    validator: validateSelectOptions,
   },
   placeholder: {
     required: true,
-    type: String
-  }
+    type: String,
+  },
 })
 
 const emit = defineEmits({
-  select: isSelectValueValid
+  select: isSelectValueValid,
 })
 
 const isNotSelected = computed(() => isUndefinedOrNull(props.selected))
@@ -33,8 +33,8 @@ function select(value) {
 
 <template>
   <div class="flex gap-2">
-    <BaseButton :type="BUTTON_TYPE_NEUTRAL" @click="emit('select', null)" >
-      <XMarkIcon class="h-8" />
+    <BaseButton :type="BUTTON_TYPE_NEUTRAL" @click="emit('select', null)">
+      <BaseIcon :name="ICON_X_MARK" />
     </BaseButton>
 
     <select
@@ -53,6 +53,5 @@ function select(value) {
         {{ label }}
       </option>
     </select>
-
   </div>
 </template>

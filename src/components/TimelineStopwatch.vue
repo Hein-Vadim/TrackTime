@@ -1,16 +1,13 @@
 <script setup>
-import { ref, watch } from 'vue'
-import { ArrowPathIcon, PauseIcon, PlayIcon } from '@heroicons/vue/24/outline'
-import {
-  BUTTON_TYPE_DANGER,
-  BUTTON_TYPE_SUCCESS,
-  BUTTON_TYPE_WARNING,
-  MILLISECONDS_IN_SECOND,
-} from '@/constants.js'
+import { watchEffect } from 'vue'
+import { BUTTON_TYPE_DANGER, BUTTON_TYPE_SUCCESS, BUTTON_TYPE_WARNING } from '@/constants.js'
 import { currentHour, formatSeconds } from '../functions.js'
 import { isTimelineItemValid } from '@/validators.js'
-import { updateTimelineItemActivitySeconds } from '../timeline-items'
+import { ICON_ARROW_PATH, ICON_PAUSE, ICON_PLAY } from '@/icons.js'
+import { updateTimelineItem } from '@/timeline-items.js'
+import { useStopwatch } from '../composables/stopwatch.js'
 import BaseButton from './BaseButton.vue'
+import BaseIcon from './BaseIcon.vue'
 
 const props = defineProps({
   timelineItem: {
@@ -20,55 +17,33 @@ const props = defineProps({
   },
 })
 
-const seconds = ref(props.timelineItem.activitySeconds)
-const isRunning = ref(false)
+const { seconds, isRunning, start, stop, reset } = useStopwatch(props.timelineItem.activitySeconds)
 
-const isStartButtonDisabled = props.timelineItem.hour !== currentHour()
-
-watch(
-  () => props.timelineItem.activityId,
-  () => updateTimelineItemActivitySeconds(props.timelineItem, seconds.value),
+watchEffect(() =>
+  updateTimelineItem(props.timelineItem, {
+    activitySeconds: seconds.value,
+  }),
 )
-
-function start() {
-  isRunning.value = setInterval(() => {
-    updateTimelineItemActivitySeconds(props.timelineItem, props.timelineItem.activitySeconds + 1)
-
-    seconds.value++
-  }, MILLISECONDS_IN_SECOND)
-}
-
-function stop() {
-  clearInterval(isRunning.value)
-
-  isRunning.value = false
-}
-
-function reset() {
-  stop()
-
-  updateTimelineItemActivitySeconds(
-    props.timelineItem,
-    props.timelineItem.activitySeconds - seconds.value,
-  )
-
-  seconds.value = 0
-}
 </script>
 
 <template>
   <div class="flex w-full gap-2">
-    <BaseButton :type="BUTTON_TYPE_DANGER" :disabled="!seconds" @click="reset">
-      <ArrowPathIcon class="h-8" />
+    <BaseButton :type="BUTTON_TYPE_DANGER" :disabled="!timelineItem.activitySeconds" @click="reset">
+      <BaseIcon :name="ICON_ARROW_PATH" />
     </BaseButton>
     <div class="flex flex-grow items-center rounded bg-gray-100 px-2 font-mono text-3xl">
-      {{ formatSeconds(seconds) }}
+      {{ formatSeconds(timelineItem.activitySeconds) }}
     </div>
     <BaseButton v-if="isRunning" :type="BUTTON_TYPE_WARNING" @click="stop">
-      <PauseIcon class="h-8" />
+      <BaseIcon :name="ICON_PAUSE" />
     </BaseButton>
-    <BaseButton v-else :type="BUTTON_TYPE_SUCCESS" :disabled="isStartButtonDisabled" @click="start">
-      <PlayIcon class="h-8" />
+    <BaseButton
+      v-else
+      :type="BUTTON_TYPE_SUCCESS"
+      :disabled="timelineItem.hour !== currentHour()"
+      @click="start"
+    >
+      <BaseIcon :name="ICON_PLAY" />
     </BaseButton>
   </div>
 </template>

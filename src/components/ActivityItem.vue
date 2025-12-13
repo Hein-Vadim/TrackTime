@@ -1,12 +1,13 @@
 <script setup>
-import { TrashIcon } from '@heroicons/vue/24/outline/index.js'
 import { BUTTON_TYPE_DANGER, PERIOD_SELECT_OPTIONS } from '../constants'
+import { ICON_TRASH } from '@/icons.js'
 import { isActivityValid } from '../validators'
-import { setActivitySecondsToComplete, deleteActivity } from '../activities'
-import { resetTimelineItemActivities } from '../timeline-items'
+import { deleteActivity, updateActivity } from '../activities'
+import { timelineItems, resetTimelineItemActivities } from '../timeline-items'
 import BaseButton from './BaseButton.vue'
+import BaseIcon from './BaseIcon.vue'
 import BaseSelect from './BaseSelect.vue'
-import ActivitySecondsToComplete from '@/components/ActivitySecondsToComplete.vue'
+import RemainingActivitySeconds from '@/components/RemainingActivitySeconds.vue'
 
 defineProps({
   activity: {
@@ -17,7 +18,7 @@ defineProps({
 })
 
 function deleteAndResetActivity(activity) {
-  resetTimelineItemActivities(activity)
+  resetTimelineItemActivities(timelineItems.value, activity)
   deleteActivity(activity)
 }
 </script>
@@ -26,7 +27,7 @@ function deleteAndResetActivity(activity) {
   <li class="flex flex-col gap-2 p-4">
     <div class="flex items-center gap-2">
       <BaseButton :type="BUTTON_TYPE_DANGER" @click="deleteAndResetActivity(activity)">
-        <TrashIcon class="h-8" />
+        <BaseIcon :name="ICON_TRASH" class="h-8" />
       </BaseButton>
       <span class="truncate text-xl">{{ activity.name }}</span>
     </div>
@@ -36,9 +37,9 @@ function deleteAndResetActivity(activity) {
         placeholder="hh:mm"
         :options="PERIOD_SELECT_OPTIONS"
         :selected="activity.secondsToComplete || null"
-        @select="setActivitySecondsToComplete(activity, $event)"
+        @select="updateActivity(activity, { secondsToComplete: $event || 0 })"
       />
-      <ActivitySecondsToComplete v-if="activity.secondsToComplete" :activity="activity" />
+      <RemainingActivitySeconds v-if="activity.secondsToComplete" :activity="activity" />
     </div>
   </li>
 </template>

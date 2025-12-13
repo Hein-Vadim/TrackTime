@@ -1,8 +1,12 @@
 import { computed, ref } from 'vue'
 import { id } from '@/functions.js'
-import { SECONDS_IN_HOUR } from '@/constants.js'
+import { HUNDRED_PERCENT } from '@/constants.js'
 
 export const activities = ref(generateActivities())
+
+export const trackedActivities = computed(() =>
+  activities.value.filter(({ secondsToComplete }) => secondsToComplete),
+)
 
 export const activitySelectOptions = computed(() => generateActivitySelectOptions(activities.value))
 
@@ -10,19 +14,33 @@ export function createActivity(activity) {
   activities.value.push(activity)
 }
 
+export function updateActivity(activity, filds) {
+  return Object.assign(activity, filds)
+}
+
 export function deleteActivity(activity) {
   activities.value.splice(activities.value.indexOf(activity), 1)
 }
 
-export function setActivitySecondsToComplete(activity, secondsToComplete) {
-  activity.secondsToComplete = secondsToComplete || 0
+export function calculateActivityCompletionPercentage({ secondsToComplete }, trackedSeconds) {
+  return Math.floor((trackedSeconds * HUNDRED_PERCENT) / secondsToComplete)
 }
 
+export function calculateCompletionPercentage(totalTrackedSeconds) {
+  return Math.floor((totalTrackedSeconds * HUNDRED_PERCENT) / totalActivitySecondsToComplete.value)
+}
+
+const totalActivitySecondsToComplete = computed(() => {
+  return trackedActivities.value
+    .map(({ secondsToComplete }) => secondsToComplete)
+    .reduce((total, seconds) => total + seconds, 0)
+})
+
 function generateActivities() {
-  return ['Coding', 'Reading', 'Training'].map((name, hour) => ({
+  return ['Coding', 'Reading', 'Training'].map((name) => ({
     id: id(),
     name,
-    secondsToComplete: hour * SECONDS_IN_HOUR,
+    secondsToComplete: 15 * 60, // hour * SECONDS_IN_HOUR,
   }))
 }
 
